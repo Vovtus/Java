@@ -33,14 +33,10 @@ class TaskHandler {
     }
 
     public Task findTaskById(int id) {// Ищем нужную задачу по id
-        int listSize = tasks.size();
-        for (int i = 0; i < listSize; i++) {
-            Task t = tasks.get(i);
-            if (t.getId() == id) {
-                return t;
-            }
-        }
-        return null;
+        return tasks.stream()
+                .filter(t -> t.getId() == id)
+                .findFirst()
+                .orElse(null);
     }
 
     public boolean deleteTask(int id) {// Удаляем задачу по id если 3

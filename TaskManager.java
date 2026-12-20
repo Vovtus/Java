@@ -12,138 +12,159 @@ public class TaskManager {
 
     public TaskManager(TaskHandler handler) {
         this.handler = handler;
-        this.console= new Scanner(System.in);
+        this.console = new Scanner(System.in);
     }
 
-
-    public static void handleExit() {
+    private static void handleExit() {
+        TaskPrinter.handleExit();
         System.exit(0);
+    }
+
+    private void handleAddTask() {
+        TaskPrinter.titleOfTask();
+        String title = console.nextLine();
+        TaskPrinter.descriptionOfTask();
+        String description = console.nextLine();
+        while (true) {
+            try {
+                TaskPrinter.deadLine();
+                String day = console.nextLine();
+                int days = Integer.parseInt(day);
+                LocalDateTime deadline = LocalDateTime.now().plusDays(days);
+                TaskPrinter.priority();
+                Priority priority;
+                String set = console.nextLine();
+                int setPriority = Integer.parseInt(set);
+                if (setPriority < 1 || setPriority > 3) {
+                    TaskPrinter.correctPoint();
+                    continue;
+                }
+                if (setPriority == 1) {
+                    priority = Priority.LOW;
+                } else if (setPriority == 2) {
+                    priority = Priority.MEDIUM;
+                } else {
+                    priority = Priority.HIGH;
+                }
+                TaskStatus status = TaskStatus.PENDING;
+                Task newTask = new Task(title, description, deadline, priority, status);
+                handler.handleNewTask(newTask);
+                TaskPrinter.taskAdded();
+                break;
+            } catch (NumberFormatException e) {
+                TaskPrinter.notText();
+            }
+        }
+
+    }
+
+    private void handleShowTask() {
+        if (handler.isEmpty()) {
+            TaskPrinter.isTaskListEmpty();
+            return;
+        }
+        TaskPrinter.printTask(handler.getTasks());
+    }
+
+    private void handleDеleteTask() {
+        if (handler.isEmpty()) {
+            TaskPrinter.isTaskListEmpty();
+            return;
+        }
+        while (true) {
+            TaskPrinter.printTask(handler.getTasks());
+            TaskPrinter.setNum();
+            String in = console.nextLine();
+            try {
+                int taskNumber = Integer.parseInt(in);
+                boolean checkTask = handler.deleteTask(taskNumber);
+                if (checkTask) {
+                    TaskPrinter.delTask();
+                    break;
+                } else {
+                    TaskPrinter.noTask();
+                }
+            } catch (NumberFormatException e) {
+                TaskPrinter.notText();
+            }
+        }
+    }
+
+    private void handleChangeStatus() {
+        if (handler.isEmpty()) {
+            TaskPrinter.isTaskListEmpty();
+            return;
+        }
+        while (true) {
+            TaskPrinter.printTask(handler.getTasks());
+            TaskPrinter.setNum();
+            String in = console.nextLine();
+            TaskStatus taskStatus;
+            try {
+                int taskNumber = Integer.parseInt(in);
+                Task found = handler.findTaskById(taskNumber);
+                if (found == null) {
+                    TaskPrinter.noTask();
+                } else {
+                    TaskPrinter.status();
+                    String set = console.nextLine();
+                    int input = Integer.parseInt(set);
+                    if (input < 1 || input > 3) {
+                        TaskPrinter.correctPoint();
+                        continue;
+                    }
+                    if (input == 1) {
+                        taskStatus = TaskStatus.PENDING;
+                    } else if (input == 2) {
+                        taskStatus = TaskStatus.IN_PROGRESS;
+                    } else {
+                        taskStatus = TaskStatus.COMPLETED;
+                    }
+                    boolean ok = handler.changeStatus(taskNumber, taskStatus);
+                    if (ok) {
+                        TaskPrinter.status();
+                        break;
+                    }
+                }
+            } catch (NumberFormatException e) {
+                TaskPrinter.notText();
+            }
+        }
     }
 
     public void start() {
         while (true) {
             TaskPrinter.printMenu();
             String inputTask = console.nextLine();
-            if (COMMANDS.contains(inputTask)) {
-                int command = Integer.parseInt(inputTask);
-                switch (command){
-                    case 0:
-                    TaskPrinter.handleExit();
+            if (!COMMANDS.contains(inputTask)) {
+                TaskPrinter.correctPoint();
+                continue;
+            }
+            int command = Integer.parseInt(inputTask);
+            switch (command) {
+                case 0:
                     handleExit();
                     break;
-                    case 1:
-                    TaskPrinter.titleOfTask();
-                    String title = console.nextLine();
-                    TaskPrinter.descriptionOfTask();
-                    String description = console.nextLine();
-                    while (true) {
-                        try {
-                            TaskPrinter.deadLine();
-                            String day = console.nextLine();
-                            int days = Integer.parseInt(day);
-                            LocalDateTime deadline = LocalDateTime.now().plusDays(days);
-                            TaskPrinter.priority();
-                            Priority priority;
-                            String set = console.nextLine();
-                            int setPriority = Integer.parseInt(set);
-                            if (setPriority < 1 || setPriority > 3) {
-                                TaskPrinter.correctPoint();
-                                continue;
-                            }
-                            if (setPriority == 1) {
-                                priority = Priority.LOW;
-                            } else if (setPriority == 2) {
-                                priority = Priority.MEDIUM;
-                            } else {
-                                priority = Priority.HIGH;
-                            }
-                            TaskStatus status = TaskStatus.PENDING;
-                            Task newTask = new Task(title, description, deadline, priority, status);
-                            handler.handleNewTask(newTask);
-                            TaskPrinter.taskAdded();
-                            break;
-                        } catch (NumberFormatException e) {
-                            TaskPrinter.notText();
-                        }
-                    }
+                case 1:
+                    handleAddTask();
                     break;
-                    case 2:
-                    if (handler.isEmpty()) {
-                        TaskPrinter.isTaskListEmpty();
-                        continue;
-                    }
-                    TaskPrinter.printTask(handler.getTasks());
+                case 2:
+                    handleShowTask();
                     break;
-                    case 3:
-                    if (handler.isEmpty()) {
-                        TaskPrinter.isTaskListEmpty();
-                        continue;
-                    }
-                    while (true) {
-                        TaskPrinter.printTask(handler.getTasks());
-                        TaskPrinter.setNum();
-                        String in = console.nextLine();
-                        try {
-                            int taskNumber = Integer.parseInt(in);
-                            boolean checkTask = handler.deleteTask(taskNumber);
-                            if (checkTask) {
-                                TaskPrinter.delTask();
-                                break;
-                            } else {
-                                TaskPrinter.noTask();
-                            }
-                        } catch (NumberFormatException e) {
-                            TaskPrinter.notText();
-                        }
-                    }
+                case 3:
+                    handleDеleteTask();
                     break;
-                    case 4:
-                    if (handler.isEmpty()) {
-                        TaskPrinter.isTaskListEmpty();
-                        continue;
-                    }
-                    while (true) {
-                        TaskPrinter.printTask(handler.getTasks());
-                        TaskPrinter.setNum();
-                        String in = console.nextLine();
-                        TaskStatus taskStatus;
-                        try {
-                            int taskNumber = Integer.parseInt(in);
-                            Task found = handler.findTaskById(taskNumber);
-                            if (found == null) {
-                                TaskPrinter.noTask();
-                            } else {
-                                TaskPrinter.status();
-                                String set = console.nextLine();
-                                int input = Integer.parseInt(set);
-                                if (input < 1 || input > 3) {
-                                    TaskPrinter.correctPoint();
-                                    continue;
-                                }
-                                if (input == 1) {
-                                    taskStatus = TaskStatus.PENDING;
-                                } else if (input == 2) {
-                                    taskStatus = TaskStatus.IN_PROGRESS;
-                                } else {
-                                    taskStatus = TaskStatus.COMPLETED;
-                                }
-                                boolean ok = handler.changeStatus(taskNumber, taskStatus);
-                                if (ok) {
-                                    TaskPrinter.status();
-                                    break;
-                                }
-                            }
-                        } catch (NumberFormatException e) {
-                            TaskPrinter.notText();
-                        }
-                    }
-                    default:
+                case 4:
+                    handleChangeStatus();
+                    break;
+
+                default:
                     TaskPrinter.correctPoint();
-                }
             }
         }
-
     }
 
-
 }
+
+
+

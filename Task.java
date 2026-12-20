@@ -3,7 +3,7 @@ package org.example;
 import java.time.LocalDateTime;
 
 public class Task {
-    private  int id;                             // id задачи
+    private int id;                              // id задачи
     private final String title;                 // Название задачи
     private String description;                // Описание задачи
     private final LocalDateTime deadline;     // Дедлайн задачи
@@ -22,7 +22,8 @@ public class Task {
     public int getId() {
         return id;
     }
-    public void  setId(int id){
+
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -61,7 +62,7 @@ public class Task {
     @Override
     public String toString() {
 
-        return "Id: " + id + " Задача: " + title + " Описапние задачи: " + description + " Дэдлайн: " + deadline + " Приоритет: " + priority + " Статус: " +  taskStatus;
+        return "Id: " + id + " Задача: " + title + " Описапние задачи: " + description + " Дэдлайн: " + deadline + " Приоритет: " + priority + " Статус: " + taskStatus;
 
     }
 }
