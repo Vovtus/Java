@@ -1,10 +1,13 @@
 package org.example;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 
 class TaskHandler {
+    private int nextId = 1;
+
 
     private List<Task> tasks;
 
@@ -12,9 +15,11 @@ class TaskHandler {
         this.tasks = new ArrayList<>();
     }
 
-    public void handleNewTask(Task task) { // Добавляем задачу если 1
-        tasks.add(task);
 
+    public void handleNewTask(Task task) {// Добавляем задачу если 1
+        task.setId(nextId);
+        nextId++;
+        tasks.add(task);
     }
 
     public List<Task> getTasks() {// возвращаем список задач, если 2
@@ -28,14 +33,10 @@ class TaskHandler {
     }
 
     public Task findTaskById(int id) {// Ищем нужную задачу по id
-        int listSize = tasks.size();
-        for (int i = 0; i < listSize; i++) {
-            Task t = tasks.get(i);
-            if (t.getId() == id) {
-                return t;
-            }
-        }
-        return null;
+        return tasks.stream()
+                .filter(t -> t.getId() == id)
+                .findFirst()
+                .orElse(null);
     }
 
     public boolean deleteTask(int id) {// Удаляем задачу по id если 3
@@ -49,6 +50,7 @@ class TaskHandler {
         }
         found.setTaskStatus(newStatus);
         return true;
+
     }
 
     public boolean isEmpty() {
