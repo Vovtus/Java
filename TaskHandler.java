@@ -1,10 +1,14 @@
 package org.example;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 class TaskHandler {
+    private int nextId = 1;
+
 
     private List<Task> tasks;
 
@@ -12,9 +16,11 @@ class TaskHandler {
         this.tasks = new ArrayList<>();
     }
 
-    public void handleNewTask(Task task) { // Добавляем задачу если 1
-        tasks.add(task);
 
+    public void handleNewTask(Task task) {// Добавляем задачу если 1
+        task.setId(nextId);
+        nextId++;
+        tasks.add(task);
     }
 
     public List<Task> getTasks() {// возвращаем список задач, если 2
@@ -27,32 +33,31 @@ class TaskHandler {
         return listSize;
     }
 
-    public Task findTaskById(int id) {// Ищем нужную задачу по id
-        int listSize = tasks.size();
-        for (int i = 0; i < listSize; i++) {
-            Task t = tasks.get(i);
-            if (t.getId() == id) {
-                return t;
-            }
-        }
-        return null;
+    public Optional<Task> findTaskById(int id) {// Ищем нужную задачу по id
+        return tasks.stream().filter(t -> t.getId() == id).findFirst();
     }
 
     public boolean deleteTask(int id) {// Удаляем задачу по id если 3
         return tasks.removeIf(task -> task.getId() == id);
     }
 
-    boolean changeStatus(int id, TaskStatus newStatus) { // Помечаем задачу как выполненную если 4
-        Task found = findTaskById(id);
-        if (found == null) {
-            return false;
-        }
-        found.setTaskStatus(newStatus);
-        return true;
+    public boolean changeStatus(int id, TaskStatus newStatus) { // Помечаем задачу как выполненную если 4
+        return findTaskById(id).map(task -> {
+            task.setTaskStatus(newStatus);
+            return true;
+        }).orElse(false);
+
     }
 
     public boolean isEmpty() {
         return tasks.isEmpty();
+    }
+
+    public boolean changePriority(int id, Priority newPriority) {
+        return findTaskById(id).map(task -> {
+            task.setPriority(newPriority);
+            return true;
+        }).orElse(false);
     }
 
 }
