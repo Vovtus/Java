@@ -62,7 +62,12 @@ public class Task {
     @Override
     public String toString() {
 
-        return "Id: " + id + " Задача: " + title + " Описапние задачи: " + description + " Дэдлайн: " + deadline + " Приоритет: " + priority + " Статус: " + taskStatus;
+        return "Id: " + id +
+                " Задача: " + title +
+                " Описапние задачи: " + description +
+                " Дэдлайн: " + deadline +
+                " Приоритет: " + priority +
+                " Статус: " + taskStatus;
 
     }
 }
